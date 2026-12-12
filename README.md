@@ -2,7 +2,7 @@
 
 <img src="assets/logo.svg" width="72" alt="NetSigma logo">
 
-# NetSigma Industrial
+# NetSigma
 
 **OT cabling intelligence for factories — AI hardware discovery, Cisco TDR spatial localization, 5S cabling playbook and Six Sigma analytics in one zero-build web app.**
 
@@ -24,7 +24,7 @@ In most plants the OT network grew one machine at a time. The result is the same
 * **Undocumented hardware**: OEM-supplied PLCs, I/O adapters and code readers appear on switch ports with no name, no owner and no location.
 * **Unsafe interventions**: a technician unplugs the "wrong" cable and stops a running line (or worse, a safety device).
 
-**NetSigma Industrial** turns this into a measurable, repeatable Lean Six Sigma project: it tells a new technician **where to start**, **what each unknown device is**, **where it physically sits**, and **how to fix each cable step by step**, while preventing unsafe disconnects.
+**NetSigma** turns this into a measurable, repeatable Lean Six Sigma project: it tells a new technician **where to start**, **what each unknown device is**, **where it physically sits**, and **how to fix each cable step by step**, while preventing unsafe disconnects.
 
 ![Before vs after](assets/before-after.svg)
 
@@ -82,6 +82,8 @@ NetSigma-Industrial/
 └── assets/               # engineering SVG drawings, logo, screenshots
 ```
 
+Typography: **IBM Plex Sans** for UI text and **IBM Plex Mono** with `tabular-nums` for numbers, CLI output and IP/MAC addresses. All number formatting is pinned to `en-US`, so numerals stay 0–9 in any browser locale.
+
 The only runtime dependency is [`qrcodejs`](https://github.com/davidshimjs/qrcodejs) loaded from cdnjs. If the CDN is unreachable the app keeps working and shows a fallback instead of the QR image.
 
 ---
@@ -115,12 +117,18 @@ $$P(m \mid \text{TDR}, c) \propto L(m)\cdot \pi_{\text{line}}(m) \cdot \pi_{\tex
 
 The best machine, its confidence and the physical cable path are drawn on the digital twin. When pairs report **Open/Short**, the fault distance is walked along the line tray and shown as a red break marker.
 
-### 5.3 Vision cabinet scanner (runs entirely in the browser)
+### 5.3 Vision cabinet scanner (pixel-level, runs entirely in the browser)
 
-1. **HSV segmentation** of saturated cable pixels into 6 color classes, plus gray/unknown.
-2. **Projection profiles** of bright, low-saturation pixels give device bounding boxes (switch, patch panel, PLC/I/O modules).
-3. **Sobel orientation entropy** on the smoothed cable mask, per 20 px cell, plus the share of **off-axis** edges (not aligned to 0°/90° ducts).
-4. **Tangle Index** = 0.45·entropy + 0.40·off-axis + 0.15·coverage (scaled 0–100), mapped to estimated CTQ defect probabilities and therefore to an **estimated DPMO / σ**.
+Works on **any real photo** of a cabinet or server room, with no colour assumptions:
+
+1. **Edge density.** The luminance channel is denoised with a 3×3 Gaussian, then a Sobel edge map is built at 640 px width and edge density is computed per 20 px cell.
+2. **Structure tensor coherence.** Only line-like edges (coherence ≥ 0.55) vote on orientation, so port holes, corners and sensor noise are ignored.
+3. **Orientation entropy and off-axis share.** Each cell gets an 8-bin orientation histogram centred on 0°/90°. Racks and ducts are axis-aligned, while spaghetti cabling is not.
+4. **Tangle zones.** Cells whose score lands in the worst 20% are grouped by connected-component labelling and drawn as red/amber **bounding boxes**. Dense axis-aligned areas are boxed in cyan as *equipment zones*.
+5. **Colour census** inside tangle zones (gray, yellow, orange, blue, green, red, violet, white).
+6. **Tangle Index** (0–100) → estimated CTQ defect probabilities → **estimated DPMO / σ**.
+
+The **Load Demo Scan (As-Is)** button renders a high-density synthetic server room: three 19-inch racks with patch panels, switches, servers and UPS units, live LED glow, and a waterfall of more than 1,000 shaded gray, yellow and orange cables with sag, loops and floor piles. It scores **Tangle 88 / 8 zones**. The 5S render of the same racks scores **0**.
 
 This is a heuristic screening tool, not a trained neural network. It is good enough to rank panels before a physical audit.
 
@@ -276,7 +284,7 @@ MAC addresses use the vendors' real IEEE OUI prefixes. The host portions, serial
 
 ## 10. Testing
 
-The app was exercised end-to-end in headless Chromium at **1440×900 (desktop)** and **390×844 (mobile)**: all tabs, sample CLI/CSV parsing, AI smart scan, simulation morph across all 6 cabinets, vision demo (As-Is Tangle 80 vs To-Be 18), QR generation, the full Poka-Yoke path (RUNNING → blocked, invalid permit → blocked, LOTO + permit + zero-energy → allowed), Six Sigma charts and cross-tab navigation. Result: **0 console errors, 0 px horizontal overflow**.
+The app was exercised end-to-end in headless Chromium at **1440×900 (desktop)** and **390×844 (mobile)**: all tabs, sample CLI/CSV parsing, AI smart scan, simulation morph across all 6 cabinets, vision demo (As-Is Tangle 88 with 8 zones vs To-Be 0), an Arabic-locale (`ar-SA`) browser check that confirms every number renders as Western digits 0–9, QR generation, the full Poka-Yoke path (RUNNING → blocked, invalid permit → blocked, LOTO + permit + zero-energy → allowed), Six Sigma charts and cross-tab navigation. Result: **0 console errors, 0 px horizontal overflow**.
 
 ## 11. Roadmap
 

@@ -1,5 +1,5 @@
 /* =====================================================================
- * NetSigma Industrial — Plant data model
+ * NetSigma — Plant data model
  * Realistic OT reference plant: beverage bottling facility, 3 lines.
  * Scale on floor plan: 1 SVG unit = 0.1 m  (1200 units = 120 m hall)
  * ===================================================================== */

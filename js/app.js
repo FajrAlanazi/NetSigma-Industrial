@@ -58,7 +58,7 @@
     $('plantStatus').innerHTML = Object.entries(NS.State.lineState).map(([z, s]) =>
       `<span class="pill"><span class="led ${s === 'RUNNING' ? '' : s === 'LOTO' ? 'red' : 'amber'}"></span>${z} ${s}</span>`).join('');
   };
-  function clock() { const d = new Date(); $('clock').textContent = d.toLocaleTimeString('en-GB'); }
+  function clock() { const d = new Date(); $('clock').textContent = d.toLocaleTimeString('en-US', { hour12: false }); }
 
   /* ---------------- overview ---------------- */
   function renderOverview() {
@@ -66,17 +66,23 @@
     const undoc = S.cables.filter(c => c.device.type === 'UNKNOWN').length;
     const crit = S.cables.filter(c => c.device.critical).length;
     const mb = S.mttr.before.reduce((x, y) => x + y, 0) / S.mttr.before.length, ma = S.mttr.after.reduce((x, y) => x + y, 0) / S.mttr.after.length;
-    const k = (label, v, d, c) => `<div class="kpi" style="--c:${c}"><div class="k">${label}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+    const docd = S.cables.filter(c => c.device.type !== 'UNKNOWN' || S.adopted[c.id]).length;
+    const lab = S.cables.filter(c => !c.defects['Labeled']).length;
+    const gauge = sg => { const t = Math.min(1, sg / 6), an = Math.PI * (1 - t), x = 30 + 24 * Math.cos(an), y = 30 - 24 * Math.sin(an);
+      return `<svg class="kg" viewBox="0 0 60 36"><path d="M6 30A24 24 0 0 1 54 30" fill="none" stroke="#1f2a3a" stroke-width="6"/><path d="M6 30A24 24 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="url(#kgg)" stroke-width="6"/><line x1="30" y1="30" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1.6"/><circle cx="30" cy="30" r="2.4" fill="#e2e8f0"/><defs><linearGradient id="kgg"><stop offset="0" stop-color="#ef4444"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs></svg>`; };
+    const meter = (segs) => `<div class="km">${segs.map(([w, c]) => `<i style="width:${w}%;background:${c}"></i>`).join('')}</div>`;
+    const k = (label, v, d, c, extra, m) => `<div class="kpi" style="--c:${c}"><div class="k">${label}</div><div class="kv-row"><div class="v">${v}</div>${extra || ''}</div>${m || ''}<div class="d">${d}</div></div>`;
     $('kpis').innerHTML =
-      k('Plant Sigma Level', `${a.sigma.toFixed(2)}<small>σ</small>`, `To-Be after 5S: <b>${b.sigma.toFixed(2)} σ</b>`, '#f59e0b') +
-      k('Plant DPMO', Math.round(a.dpmo).toLocaleString(), `To-Be: <b>${Math.round(b.dpmo).toLocaleString()}</b> · ${a.defects} defects / ${a.units * 5} opp.`, '#ef4444') +
-      k('MTTR fault tracing', `${mb.toFixed(0)}<small>→</small>${ma.toFixed(0)}<small> min</small>`, `<b>−${((1 - ma / mb) * 100).toFixed(1)}%</b> after NetSigma`, '#22c55e') +
-      k('Undocumented ports', undoc, `${S.adopted && Object.keys(S.adopted).length ? '<b>' + Object.keys(S.adopted).length + ' identified by AI</b>' : 'awaiting AI discovery'}`, '#a855f7') +
-      k('Poka-Yoke protected', crit, `critical cables of ${S.cables.length} total`, '#22d3ee');
+      k('Plant Sigma Level', `${a.sigma.toFixed(2)}<small>σ</small> <span class="warn-ico">▲</span>`, `To-Be (5S): <b>${b.sigma.toFixed(2)} σ</b> · <b>+${(b.sigma - a.sigma).toFixed(2)}σ</b> target gain`, '#f59e0b', gauge(a.sigma), meter([[a.sigma / 6 * 100, 'linear-gradient(90deg,#ef4444,#f59e0b)'], [(b.sigma - a.sigma) / 6 * 100, 'rgba(34,197,94,.45)']])) +
+      k('Plant DPMO', Math.round(a.dpmo).toLocaleString('en-US'), `Target after 5S: <b>${Math.round(b.dpmo).toLocaleString('en-US')}</b> · ${((1 - b.dpmo / a.dpmo) * 100).toFixed(1)}% reduction`, '#ef4444', '', meter([[Math.min(100, a.dpmo / 1e4), '#ef4444']])) +
+      k('Audited Cables', S.cables.length, `${(docd / S.cables.length * 100).toFixed(0)}% documented (${docd}) · ${lab} labeled · ${S.cables.length * 5} CTQ opp.`, '#22d3ee', '', meter([[docd / S.cables.length * 100, '#22d3ee'], [100 - docd / S.cables.length * 100, '#f59e0b']])) +
+      k('Avg Fault Tracing (MTTR)', `${mb.toFixed(0)}<small> min</small> <span class="down">↓</span>`, `Post-5S: <b>${ma.toFixed(1)} min</b> · −${((1 - ma / mb) * 100).toFixed(1)}% (I-MR verified)`, '#22c55e', '', meter([[ma / mb * 100, '#22c55e'], [100 - ma / mb * 100, 'rgba(148,163,184,.15)']])) +
+      k('Poka-Yoke Protected', crit, `critical PLC / SCADA / safety links · ${undoc} undocumented port${undoc === 1 ? '' : 's'}`, '#a855f7', '', meter([[crit / S.cables.length * 100, '#a855f7']]));
+    renderPrio();
     const t = $('priorityTable');
     t.innerHTML = `<tr><th>#</th><th>Cabinet</th><th class="num">Delay</th><th class="num">Cum.</th><th class="num">DPMO</th><th class="num">σ</th><th>Action</th></tr>` +
       S.ranked.map((s, i) => `<tr><td class="mono">${i + 1}</td><td><b>${s.cab.id}</b><br><small class="muted">${s.cab.name}</small></td>
-      <td class="num">${s.delay}</td><td class="num">${(s.cum * 100).toFixed(0)}%</td><td class="num">${Math.round(s.dpmo).toLocaleString()}</td>
+      <td class="num">${s.delay}</td><td class="num">${(s.cum * 100).toFixed(0)}%</td><td class="num">${Math.round(s.dpmo).toLocaleString('en-US')}</td>
       <td class="num ${s.sigma < 2.5 ? 't-bad' : s.sigma < 3.2 ? 't-warn' : 't-ok'}">${s.sigma.toFixed(2)}</td>
       <td>${s.vital ? '<span class="tag t-warn">VITAL FEW</span>' : '<span class="tag t-dim">trivial many</span>'} <button class="btn sm ghost" data-goto="playbook" data-cab="${s.cab.id}">Start 5S →</button></td></tr>`).join('');
     const top = S.ranked[0];
@@ -87,6 +93,35 @@
       ['STEP 4 · HOW', 'Follow the 5S SOP', 'Each cable gets a step-by-step SOP, color standard, QR tag, and a Poka-Yoke lock for critical PLC / SCADA links.', `<button class="btn sm" data-goto="playbook" data-cab="${top.cab.id}">Open playbook</button>`]
     ];
     $('handoverSteps').innerHTML = steps.map(s => `<li><span class="n">${s[0]}</span><h4>${s[1]}</h4><p>${s[2]}</p><div>${s[3]}</div></li>`).join('');
+  }
+
+  let thumbs = null;
+  function renderPrio() {
+    const S = NS.State, top = S.ranked[0], cab = top.cab, tb = S.statsTobe.find(x => x.cab.id === cab.id);
+    const cs = S.cables.filter(c => c.cab === cab.id), crit = cs.filter(c => c.device.critical).length;
+    $('prioCard').innerHTML = `<header class="card-h"><h2>Priority 1 · ${cab.id} <small>${cab.name} · ${cab.switch}</small></h2>
+      <div class="tags"><span class="tag t-bad">Status: severe defect zone</span><span class="tag t-warn">Sigma ${top.sigma.toFixed(2)}σ</span><span class="tag t-info">${(top.share * 100).toFixed(0)}% of plant delay</span></div></header>
+      <div class="ba">
+        <figure><figcaption>As-Is (spaghetti cabling)</figcaption><canvas id="thAsis" width="320" height="205"></canvas><span class="ba-k t-bad" id="thAsisK">…</span><small>Tangle Index</small></figure>
+        <figure><figcaption>To-Be (5S standardized)</figcaption><canvas id="thTobe" width="320" height="205"></canvas><span class="ba-k t-ok" id="thTobeK">…</span><small>Defect target · σ ${tb.sigma.toFixed(2)}</small></figure>
+      </div>
+      <ul class="plan">
+        <li><span class="pi">🔒</span><div><b>Poka-Yoke interlock</b><p>Active — ${crit} critical PLC / drive / uplink ports locked against disconnection while Line ${cab.zone.slice(1)} runs.</p></div></li>
+        <li><span class="pi">⚙</span><div><b>5S action plan</b><p>1 Sort dead cords · 2 Label both ends (QR) · 3 Route via duct A/B → TRAY-${cab.zone} · 4 Audit with CDP + TDR baseline.</p></div></li>
+        <li><span class="pi">⏱</span><div><b>Estimated MTTR recovery</b><p>From ${cab.mttr} min down to ≈3 min · saves ≈${Math.round(cab.events * (cab.mttr - 3))} min / month.</p></div></li>
+      </ul>
+      <div class="prio-actions"><button class="btn sm primary" data-goto="playbook" data-cab="${cab.id}">Start 5S on ${cab.id} →</button><button class="btn sm" data-goto="sim" data-cab="${cab.id}">Open simulation</button><button class="btn sm" data-goto="vision" data-demo="1">Vision scan</button></div>`;
+    setTimeout(() => {
+      if (!thumbs) {
+        const a = NS.Vision.demoImage(false), b = NS.Vision.demoImage(true);
+        thumbs = { a, b, ka: NS.Vision.analyze(a).tangle, kb: NS.Vision.analyze(b).tangle };
+      }
+      [['thAsis', thumbs.a, 'thAsisK', thumbs.ka], ['thTobe', thumbs.b, 'thTobeK', thumbs.kb]].forEach(([id, img, kid, kv]) => {
+        const c = $(id); if (!c) return; const g = c.getContext('2d');
+        g.drawImage(img, 140, 30, 1000, 640, 0, 0, c.width, c.height);
+        $(kid).textContent = kv.toFixed(0) + '%';
+      });
+    }, 60);
   }
 
   /* ---------------- CLI / AI discovery ---------------- */
@@ -179,13 +214,13 @@
     const a = plant(S.stats), b = plant(S.statsTobe);
     $('sigmaTable').innerHTML = `<tr><th>Cabinet</th><th class="num">Cables</th><th class="num">Opp./unit</th><th class="num">Defects</th><th class="num">DPMO (As-Is)</th><th class="num">σ As-Is</th><th class="num">DPMO (To-Be)</th><th class="num">σ To-Be</th><th>Gain</th></tr>` +
       S.stats.map((s, i) => { const t = S.statsTobe[i];
-        return `<tr><td><b>${s.cab.id}</b></td><td class="num">${s.cables}</td><td class="num">${s.opp}</td><td class="num">${s.defects}</td><td class="num">${Math.round(s.dpmo).toLocaleString()}</td>
-        <td class="num t-${s.sigma < 2.5 ? 'bad' : s.sigma < 3.2 ? 'warn' : 'ok'}">${s.sigma.toFixed(2)}</td><td class="num">${Math.round(t.dpmo).toLocaleString()}</td><td class="num t-ok">${t.sigma.toFixed(2)}${t.defects ? '' : '*'}</td>
+        return `<tr><td><b>${s.cab.id}</b></td><td class="num">${s.cables}</td><td class="num">${s.opp}</td><td class="num">${s.defects}</td><td class="num">${Math.round(s.dpmo).toLocaleString('en-US')}</td>
+        <td class="num t-${s.sigma < 2.5 ? 'bad' : s.sigma < 3.2 ? 'warn' : 'ok'}">${s.sigma.toFixed(2)}</td><td class="num">${Math.round(t.dpmo).toLocaleString('en-US')}</td><td class="num t-ok">${t.sigma.toFixed(2)}${t.defects ? '' : '*'}</td>
         <td><div class="bar"><i style="width:${Math.min(100, ((t.sigma - s.sigma) / 6) * 100).toFixed(0)}%"></i></div></td></tr>`; }).join('') +
-      `<tr><td><b>PLANT</b></td><td class="num">${S.cables.length}</td><td class="num">5</td><td class="num">${a.defects}</td><td class="num"><b>${Math.round(a.dpmo).toLocaleString()}</b></td><td class="num"><b>${a.sigma.toFixed(2)}</b></td><td class="num"><b>${Math.round(b.dpmo).toLocaleString()}</b></td><td class="num t-ok"><b>${b.sigma.toFixed(2)}</b></td><td></td></tr>`;
+      `<tr><td><b>PLANT</b></td><td class="num">${S.cables.length}</td><td class="num">5</td><td class="num">${a.defects}</td><td class="num"><b>${Math.round(a.dpmo).toLocaleString('en-US')}</b></td><td class="num"><b>${a.sigma.toFixed(2)}</b></td><td class="num"><b>${Math.round(b.dpmo).toLocaleString('en-US')}</b></td><td class="num t-ok"><b>${b.sigma.toFixed(2)}</b></td><td></td></tr>`;
     const D = [
       ['D', 'Define', `Tribal knowledge risk: one engineer knows the cable routes. CTQ = time to trace a fault; baseline MTTR ${res.sb.mean.toFixed(0)} min.`],
-      ['M', 'Measure', `Audit ${S.cables.length} cables × 5 CTQs → plant DPMO ${Math.round(a.dpmo).toLocaleString()} (${a.sigma.toFixed(2)} σ). TDR baseline per port.`],
+      ['M', 'Measure', `Audit ${S.cables.length} cables × 5 CTQs → plant DPMO ${Math.round(a.dpmo).toLocaleString('en-US')} (${a.sigma.toFixed(2)} σ). TDR baseline per port.`],
       ['A', 'Analyze', `Pareto: ${S.ranked.filter(s => s.vital).map(s => s.cab.id.replace('CAB-', '')).join(' + ')} cause ≈80% of delay. Top CTQ defect: ${Object.entries(ctqTot).sort((x, y) => y[1] - x[1])[0][0]}.`],
       ['I', 'Improve', '5S re-routing in ducts, color standard, QR tags on both ends, AI discovery of unknown devices, Poka-Yoke LOTO interlock.'],
       ['C', 'Control', `I-MR chart on MTTR (UCL ${res.sa.ucl.toFixed(1)} min), monthly QR audit, TDR drift alerts. Sustained σ ${b.sigma.toFixed(2)}.`]

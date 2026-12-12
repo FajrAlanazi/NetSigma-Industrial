@@ -152,7 +152,7 @@
     const ul = document.getElementById('auditLog');
     if (ul.querySelector('.muted')) ul.innerHTML = '';
     const li = document.createElement('li');
-    li.innerHTML = `<span class="t-dim">${new Date().toLocaleTimeString()}</span> <span class="t-${cls === 'bad' ? 'bad' : cls === 'ok' ? 'ok' : 'info'}">${esc(msg)}</span>`;
+    li.innerHTML = `<span class="t-dim">${new Date().toLocaleTimeString('en-US', { hour12: false })}</span> <span class="t-${cls === 'bad' ? 'bad' : cls === 'ok' ? 'ok' : 'info'}">${esc(msg)}</span>`;
     ul.prepend(li);
   }
 

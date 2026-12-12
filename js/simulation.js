@@ -95,7 +95,7 @@
     el('rect', { x: 0, y: 0, width: 900, height: 640, fill: '#0a0f18' }, svg);
     el('rect', { x: 24, y: 14, width: 852, height: 612, rx: 10, fill: 'url(#metal)', stroke: '#3b4b63', 'stroke-width': 3 }, svg);
     el('rect', { x: 40, y: 30, width: 820, height: 580, rx: 4, fill: '#111925', stroke: '#26324a' }, svg);
-    txt(svg, 450, 28, `${cab.id} — ${cab.name}`, { 'text-anchor': 'middle', fill: '#64748b', 'font-size': 11, 'font-family': 'JetBrains Mono' });
+    txt(svg, 450, 28, `${cab.id} — ${cab.name}`, { 'text-anchor': 'middle', fill: '#64748b', 'font-size': 11, 'font-family': 'IBM Plex Mono' });
 
     // ducts
     el('rect', { x: 52, y: 192, width: 800, height: 24, fill: 'url(#duct)', opacity: .9 }, svg);
@@ -103,7 +103,7 @@
     el('rect', { x: 52, y: 500, width: 800, height: 24, fill: 'url(#duct)', opacity: .9 }, svg);
     el('rect', { x: 48, y: 190, width: 26, height: 336, fill: 'url(#ductV)', opacity: .9 }, svg);
     el('rect', { x: 830, y: 190, width: 26, height: 336, fill: 'url(#ductV)', opacity: .9 }, svg);
-    [['WIRING DUCT A', 205], ['WIRING DUCT B', 317], ['WIRING DUCT C', 513]].forEach(([t, y]) => txt(svg, 846, y + 3, t, { 'text-anchor': 'end', fill: '#475569', 'font-size': 8, 'font-family': 'JetBrains Mono' }));
+    [['WIRING DUCT A', 205], ['WIRING DUCT B', 317], ['WIRING DUCT C', 513]].forEach(([t, y]) => txt(svg, 846, y + 3, t, { 'text-anchor': 'end', fill: '#475569', 'font-size': 8, 'font-family': 'IBM Plex Mono' }));
     // DIN rails
     [118, 262, 410].forEach(y => el('rect', { x: 84, y: y, width: 740, height: 7, fill: '#64748b', opacity: .35 }, svg));
 
@@ -112,7 +112,7 @@
     el('rect', { x: 84, y: 96, width: 400, height: 76, rx: 4, fill: '#1e293b', stroke: '#334155' }, sw);
     el('rect', { x: 84, y: 96, width: 400, height: 14, rx: 4, fill: '#0e7490' }, sw);
     txt(sw, 92, 106, 'cisco', { fill: '#fff', 'font-size': 10, 'font-weight': 700 });
-    txt(sw, 476, 106, `${cab.model.replace('Cisco ', '')}  ·  ${cab.switch}`, { fill: '#e0f2fe', 'font-size': 8.5, 'text-anchor': 'end', 'font-family': 'JetBrains Mono' });
+    txt(sw, 476, 106, `${cab.model.replace('Cisco ', '')}  ·  ${cab.switch}`, { fill: '#e0f2fe', 'font-size': 8.5, 'text-anchor': 'end', 'font-family': 'IBM Plex Mono' });
     const ports = cab.model.includes('4000') ? 10 : 10;
     for (let k = 1; k <= ports; k++) {
       const p = 'Gi1/' + k, x = portX(p);
@@ -125,32 +125,32 @@
       const ledc = !used ? '#334155' : pc && pc.device.type === 'UNKNOWN' ? '#f59e0b' : '#22c55e';
       el('circle', { cx: x - 9, cy: PORT_Y - 14, r: 2.6, fill: ledc, class: 'led-svg' + (used ? '' : ' off') }, g);
       el('circle', { cx: x + 9, cy: PORT_Y - 14, r: 2.6, fill: used ? '#f59e0b' : '#334155', class: 'led-svg' + (used ? ' fast' : ' off') }, g);
-      txt(g, x, PORT_Y + 24, k, { 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 8, 'font-family': 'JetBrains Mono' });
+      txt(g, x, PORT_Y + 24, k, { 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 8, 'font-family': 'IBM Plex Mono' });
       g.addEventListener('click', () => { const m = model.find(m => (m.c && m.c.port === p && !m.field) || (m.uplink && m.port === p)); if (m) select(m); });
     }
     // PSU
     el('rect', { x: 520, y: 96, width: 120, height: 76, rx: 4, fill: '#16a34a22', stroke: '#22c55e66' }, svg);
-    txt(svg, 580, 128, 'PHOENIX QUINT', { 'text-anchor': 'middle', fill: '#86efac', 'font-size': 9, 'font-family': 'JetBrains Mono' });
-    txt(svg, 580, 142, '24 V DC / 10 A', { 'text-anchor': 'middle', fill: '#86efac', 'font-size': 9, 'font-family': 'JetBrains Mono' });
+    txt(svg, 580, 128, 'PHOENIX QUINT', { 'text-anchor': 'middle', fill: '#86efac', 'font-size': 9, 'font-family': 'IBM Plex Mono' });
+    txt(svg, 580, 142, '24 V DC / 10 A', { 'text-anchor': 'middle', fill: '#86efac', 'font-size': 9, 'font-family': 'IBM Plex Mono' });
     el('circle', { cx: 628, cy: 106, r: 3, fill: '#22c55e', class: 'led-svg' }, svg);
     el('rect', { x: 660, y: 96, width: 160, height: 76, rx: 4, fill: '#1e293b', stroke: '#334155' }, svg);
-    txt(svg, 740, 130, 'MCB / SPD', { 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 9, 'font-family': 'JetBrains Mono' });
+    txt(svg, 740, 130, 'MCB / SPD', { 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 9, 'font-family': 'IBM Plex Mono' });
     for (let k = 0; k < 6; k++) el('rect', { x: 672 + k * 24, y: 140, width: 18, height: 24, rx: 2, fill: '#0f172a', stroke: '#475569' }, svg);
 
     // patch panel
     el('rect', { x: 84, y: 230, width: 740, height: 52, rx: 4, fill: '#1e293b', stroke: '#334155' }, svg);
-    txt(svg, 90, 227, `PP-${cab.id.replace('CAB-', '')}-A · Cat6A DIN-rail patch panel`, { fill: '#64748b', 'font-size': 8.5, 'font-family': 'JetBrains Mono' });
+    txt(svg, 90, 227, `PP-${cab.id.replace('CAB-', '')}-A · Cat6A DIN-rail patch panel`, { fill: '#64748b', 'font-size': 8.5, 'font-family': 'IBM Plex Mono' });
     for (let j = 0; j < 12; j++) {
       const x = 120 + j * 56;
       el('rect', { x: x - 12, y: PATCH_Y - 8, width: 24, height: 20, rx: 2, fill: '#0f172a', stroke: '#475569' }, svg);
-      txt(svg, x, PATCH_Y + 24, String(j + 1).padStart(2, '0'), { 'text-anchor': 'middle', fill: '#64748b', 'font-size': 8, 'font-family': 'JetBrains Mono' });
+      txt(svg, x, PATCH_Y + 24, String(j + 1).padStart(2, '0'), { 'text-anchor': 'middle', fill: '#64748b', 'font-size': 8, 'font-family': 'IBM Plex Mono' });
     }
 
     // PLC rack / server shelf
     const local = NS.State.cables.filter(c => c.cab === cab.id && c.device.loc === 'LOCAL');
     const rackDev = local[0] ? local[0].device : null;
     el('rect', { x: 84, y: 340, width: 470, height: 140, rx: 5, fill: '#172033', stroke: '#334155' }, svg);
-    txt(svg, 92, 474, rackDev ? rackDev.model : 'Spare DIN rail', { fill: '#94a3b8', 'font-size': 9, 'font-family': 'JetBrains Mono' });
+    txt(svg, 92, 474, rackDev ? rackDev.model : 'Spare DIN rail', { fill: '#94a3b8', 'font-size': 9, 'font-family': 'IBM Plex Mono' });
     const mods = rackDev && /ControlLogix/.test(rackDev.model) ? ['1756-PA72', '1756-L83E', '1756-EN2T', '1756-IB16', '1756-OB16', '1756-IF8', '1756-OF4']
       : rackDev && /S7-1500/.test(rackDev.model) ? ['PM 70W', 'CPU 151x', 'DI 32x24V', 'DQ 32x24V', 'AI 8xU/I', 'AQ 4xU/I', 'CM PtP']
       : rackDev && /M580/.test(rackDev.model) ? ['BMXCPS3500', 'BMEP582040', 'BMXDDI1602', 'BMXDDO1602', 'BMXAMI0810', 'BMXAMO0410', 'BMXNOR0200']
@@ -159,22 +159,22 @@
     mods.forEach((m, k) => {
       const x = 96 + k * 64;
       el('rect', { x, y: 352, width: 56, height: 106, rx: 3, fill: k === 1 ? '#1d3b4f' : '#1f2937', stroke: '#475569' }, svg);
-      if (m) { const t = txt(svg, 0, 0, m, { fill: '#cbd5e1', 'font-size': 8, 'font-family': 'JetBrains Mono', transform: `translate(${x + 32},445) rotate(-90)` }); }
+      if (m) { const t = txt(svg, 0, 0, m, { fill: '#cbd5e1', 'font-size': 8, 'font-family': 'IBM Plex Mono', transform: `translate(${x + 32},445) rotate(-90)` }); }
       el('circle', { cx: x + 10, cy: 362, r: 2.4, fill: k % 3 === 0 ? '#22c55e' : '#f59e0b', class: 'led-svg' + (k % 2 ? ' fast' : '') }, svg);
       el('rect', { x: x + 18, y: 368, width: 20, height: 14, rx: 1, fill: '#020617', stroke: '#64748b' }, svg);
     });
     // local devices zone
     el('rect', { x: 580, y: 340, width: 244, height: 140, rx: 5, fill: '#141c2b', stroke: '#2a3850', 'stroke-dasharray': '4 3' }, svg);
-    txt(svg, 588, 474, 'Local devices / terminals', { fill: '#64748b', 'font-size': 9, 'font-family': 'JetBrains Mono' });
+    txt(svg, 588, 474, 'Local devices / terminals', { fill: '#64748b', 'font-size': 9, 'font-family': 'IBM Plex Mono' });
     local.slice(1).forEach((c, k) => {
       const x = 612 + (k % 4) * 52;
       el('rect', { x: x - 22, y: 352, width: 44, height: 90, rx: 3, fill: '#1f2937', stroke: '#475569' }, svg);
-      txt(svg, 0, 0, c.device.name, { fill: '#cbd5e1', 'font-size': 7.5, 'font-family': 'JetBrains Mono', transform: `translate(${x + 4},436) rotate(-90)` });
+      txt(svg, 0, 0, c.device.name, { fill: '#cbd5e1', 'font-size': 7.5, 'font-family': 'IBM Plex Mono', transform: `translate(${x + 4},436) rotate(-90)` });
     });
     // gland plate
     el('rect', { x: 84, y: 572, width: 740, height: 30, rx: 3, fill: '#0f1623', stroke: '#334155' }, svg);
     for (let k = 0; k < 16; k++) el('circle', { cx: 120 + k * 44, cy: GLAND_Y, r: 8, fill: '#020617', stroke: '#475569' }, svg);
-    txt(svg, 820, 618, 'CABLE GLAND PLATE → FIELD TRAY', { 'text-anchor': 'end', fill: '#475569', 'font-size': 8.5, 'font-family': 'JetBrains Mono' });
+    txt(svg, 820, 618, 'CABLE GLAND PLATE → FIELD TRAY', { 'text-anchor': 'end', fill: '#475569', 'font-size': 8.5, 'font-family': 'IBM Plex Mono' });
   }
 
   function cableColor(m) {
@@ -264,8 +264,8 @@
     const st = (mode === 'tobe' ? NS.State.statsTobe : NS.State.stats).find(s => s.cab.id === cabId);
     const b = document.getElementById('simBadge');
     b.innerHTML = mode === 'tobe'
-      ? `<span class="t-ok">σ ${st.sigma.toFixed(2)}</span> · DPMO ${Math.round(st.dpmo).toLocaleString()} · 100% labeled`
-      : `<span class="t-bad">σ ${st.sigma.toFixed(2)}</span> · DPMO ${Math.round(st.dpmo).toLocaleString()} · ${st.defects} defects`;
+      ? `<span class="t-ok">σ ${st.sigma.toFixed(2)}</span> · DPMO ${Math.round(st.dpmo).toLocaleString('en-US')} · 100% labeled`
+      : `<span class="t-bad">σ ${st.sigma.toFixed(2)}</span> · DPMO ${Math.round(st.dpmo).toLocaleString('en-US')} · ${st.defects} defects`;
   }
 
   function load(id, keepMode) {

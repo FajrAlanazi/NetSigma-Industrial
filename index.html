@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NetSigma Industrial — OT Cabling Intelligence &amp; Lean Six Sigma</title>
-  <meta name="description" content="NetSigma Industrial: AI hardware discovery, Cisco TDR spatial localization, 5S cabling playbook and Six Sigma analytics for factory OT networks.">
+  <title>NetSigma — OT Cabling Intelligence &amp; Lean Six Sigma</title>
+  <meta name="description" content="NetSigma: AI hardware discovery, Cisco TDR spatial localization, 5S cabling playbook and Six Sigma analytics for factory OT networks.">
   <meta name="theme-color" content="#0B0F17">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,8 +19,8 @@
     <div class="brand">
       <img src="assets/logo.svg" alt="" width="38" height="38">
       <div>
-        <h1>NetSigma <span>Industrial</span></h1>
-        <p>OT Cabling Intelligence · Lean Six Sigma · AI Discovery</p>
+        <h1>Net<span>Sigma</span></h1>
+        <p>OT Network Cabling Intelligence &amp; Lean Six Sigma Platform</p>
       </div>
     </div>
     <div class="plant-status" id="plantStatus" aria-label="Line states"></div>
@@ -42,17 +42,19 @@
     <section class="panel active" id="tab-overview" role="tabpanel">
       <div class="kpis" id="kpis"></div>
 
-      <div class="row two">
+      <div class="row cc">
         <article class="card">
-          <header class="card-h"><h2>Where to Organize First <small>Pareto 80/20 · maintenance delay (min/month)</small></h2></header>
-          <div class="chart-wrap"><canvas id="paretoChart" height="290"></canvas></div>
-          <p class="hint">Amber bars are the <b>vital few</b> cabinets that generate ≈80% of fault-tracing delay. Start the 5S program there.</p>
+          <header class="card-h split"><h2>Where to Organize First <small>Pareto 80/20 · cabinet maintenance delay (min/month) · vital few analysis</small></h2>
+            <div class="chart-legend"><span><i class="lg-bar"></i>Delay</span><span><i class="lg-line"></i>Cumulative %</span><span><i class="lg-dash"></i>80% threshold</span></div></header>
+          <div class="chart-wrap"><canvas id="paretoChart" height="330"></canvas></div>
         </article>
-        <article class="card">
-          <header class="card-h"><h2>Priority Ranking <small>Pareto share × sigma gap × criticality</small></h2></header>
-          <div class="table-scroll"><table class="tbl" id="priorityTable"></table></div>
-        </article>
+        <article class="card prio" id="prioCard"></article>
       </div>
+
+      <article class="card">
+        <header class="card-h"><h2>Priority Ranking <small>Pareto share × sigma gap × criticality</small></h2></header>
+        <div class="table-scroll"><table class="tbl" id="priorityTable"></table></div>
+      </article>
 
       <article class="card handover">
         <header class="card-h"><h2>Knowledge Handover Mode <small>for a new technician with zero tribal knowledge</small></h2></header>
@@ -128,13 +130,13 @@
         <label class="btn file">Upload Cabinet Photo<input type="file" id="visionFile" accept="image/*"></label>
         <div class="seg" id="visionLayer">
           <button class="active" data-layer="overlay">Overlay</button>
-          <button data-layer="mask">Cable Mask</button>
+          <button data-layer="edges">Edge Map</button>
           <button data-layer="heat">Tangle Heatmap</button>
           <button data-layer="raw">Original</button>
         </div>
       </div>
       <div class="row vision">
-        <article class="card svg-card"><canvas id="visionCanvas" width="960" height="640"></canvas><div class="scanline" id="scanline"></div></article>
+        <article class="card svg-card"><canvas id="visionCanvas" width="1280" height="820"></canvas><div class="scanline" id="scanline"></div></article>
         <aside class="card side" id="visionResults"><p class="muted">Upload a photo of a network cabinet or load the demo. Analysis runs 100% in your browser — no image leaves the device.</p></aside>
       </div>
     </section>
@@ -199,7 +201,7 @@
   <div id="printArea"></div>
   <div class="toast" id="toast" hidden></div>
 
-  <footer class="foot">NetSigma Industrial · Zero-build static app · Data shown is a realistic reference plant (not a live network).</footer>
+  <footer class="foot">NetSigma · Zero-build static app · Data shown is a realistic reference plant (not a live network).</footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="js/data.js" defer></script>

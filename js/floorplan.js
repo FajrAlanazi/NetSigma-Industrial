@@ -46,10 +46,10 @@
     [[255, 100], [255, 310], [255, 510]].forEach(([x, y]) => el('line', { x1: x, y1: y, x2: T.trunkX, y2: y, class: 'fp-tray' }, trays));
     el('line', { x1: T.trunkX, y1: T.lines.L1, x2: T.trunkX, y2: T.lines.L3, class: 'fp-tray-core' }, trays);
     Object.values(T.lines).forEach(y => el('line', { x1: T.trunkX, y1: y, x2: T.endX, y2: y, class: 'fp-tray-core' }, trays));
-    txt(svg, 1060, T.lines.L1 - 10, 'TRAY-L1 300mm', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'JetBrains Mono' });
-    txt(svg, 1060, T.lines.L2 - 10, 'TRAY-L2 300mm', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'JetBrains Mono' });
-    txt(svg, 1060, T.lines.L3 - 10, 'TRAY-L3 300mm', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'JetBrains Mono' });
-    const tt = txt(svg, 0, 0, 'TRUNK-V1', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'JetBrains Mono', transform: `translate(${T.trunkX - 6},250) rotate(-90)` }); tt.setAttribute('text-anchor', 'middle');
+    txt(svg, 1060, T.lines.L1 - 10, 'TRAY-L1 300mm', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'IBM Plex Mono' });
+    txt(svg, 1060, T.lines.L2 - 10, 'TRAY-L2 300mm', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'IBM Plex Mono' });
+    txt(svg, 1060, T.lines.L3 - 10, 'TRAY-L3 300mm', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'IBM Plex Mono' });
+    const tt = txt(svg, 0, 0, 'TRUNK-V1', { fill: '#4b5d78', 'font-size': 10, 'font-family': 'IBM Plex Mono', transform: `translate(${T.trunkX - 6},250) rotate(-90)` }); tt.setAttribute('text-anchor', 'middle');
 
     // documented field cable "ghost" routes
     const ghosts = el('g', {}, svg);
@@ -117,8 +117,8 @@
       if (bx === undefined) { bx = Math.min(1190 - w, x + 12); by = y - 46; }
       placed.push([bx, by, w, h]);
       el('rect', { x: bx, y: by, width: w, height: sub ? 34 : 20, rx: 4, fill: '#0b0f17', stroke: color }, g);
-      txt(g, bx + 8, by + 14, label, { fill: color, 'font-size': 11, 'font-family': 'JetBrains Mono', 'font-weight': 600 });
-      if (sub) txt(g, bx + 8, by + 28, sub, { fill: '#94a3b8', 'font-size': 10, 'font-family': 'JetBrains Mono' });
+      txt(g, bx + 8, by + 14, label, { fill: color, 'font-size': 11, 'font-family': 'IBM Plex Mono', 'font-weight': 600 });
+      if (sub) txt(g, bx + 8, by + 28, sub, { fill: '#94a3b8', 'font-size': 10, 'font-family': 'IBM Plex Mono' });
     }
   }
 
@@ -145,7 +145,7 @@
     marker(c.x, c.y, '#22d3ee', c.id, c.switch);
     info.innerHTML = `<div class="info"><h3>${c.id}</h3><div class="sub">${c.name}</div>
       <dl class="kv"><dt>Switch</dt><dd>${c.switch}</dd><dt>Model</dt><dd>${c.model}</dd><dt>Mgmt IP</dt><dd>${c.mgmt}</dd>
-      <dt>Cables</dt><dd>${cables.length}</dd><dt>DPMO</dt><dd>${Math.round(st.dpmo).toLocaleString()}</dd><dt>Sigma</dt><dd>${st.sigma.toFixed(2)} σ</dd>
+      <dt>Cables</dt><dd>${cables.length}</dd><dt>DPMO</dt><dd>${Math.round(st.dpmo).toLocaleString('en-US')}</dd><dt>Sigma</dt><dd>${st.sigma.toFixed(2)} σ</dd>
       <dt>Delay</dt><dd>${st.delay} min/month</dd></dl>
       <table class="tbl"><tr><th>Port</th><th>Device</th></tr>${cables.map(x => `<tr><td class="mono">${x.port}</td><td>${x.device.name ? x.device.name : '<span class="tag t-warn">UNDOCUMENTED</span>'}</td></tr>`).join('')}</table>
       <div class="actions" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-goto="sim" data-cab="${c.id}">Open cabinet simulation →</button><button class="btn sm" data-goto="playbook" data-cab="${c.id}">5S Playbook →</button></div></div>`;

@@ -74,37 +74,60 @@
     return { ctx, w, h };
   }
   const C = { grid: 'rgba(148,163,184,.12)', axis: '#64748b', text: '#94a3b8', cyan: '#22d3ee', amber: '#f59e0b', red: '#ef4444', green: '#22c55e' };
-  const FONT = '11px "JetBrains Mono", ui-monospace, monospace';
+  const FONT = '11px "IBM Plex Mono", ui-monospace, monospace';
 
   NS.Charts = {
     pareto(canvas, ranked) {
       const { ctx, w, h } = setup(canvas);
-      const m = { l: 52, r: 46, t: 30, b: 58 }, pw = w - m.l - m.r, ph = h - m.t - m.b;
-      const max = Math.max(...ranked.map(s => s.delay)) * 1.1;
-      ctx.font = FONT; ctx.fillStyle = C.text; ctx.strokeStyle = C.grid;
+      const narrow = w < 520;
+      const m = { l: 50, r: 48, t: 34, b: narrow ? 64 : 48 }, pw = w - m.l - m.r, ph = h - m.t - m.b;
+      const raw = Math.max(...ranked.map(s => s.delay)) * 1.12;
+      const step = Math.pow(10, Math.floor(Math.log10(raw / 4))) * ([1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find(k => Math.pow(10, Math.floor(Math.log10(raw / 4))) * k * 4 >= raw) || 10);
+      const max = step * 4;
+      ctx.font = FONT;
+      // axis titles (kept in the top margin so they never collide with tick labels)
+      ctx.fillStyle = '#64748b'; ctx.textAlign = 'left'; ctx.fillText('min / month', m.l - 42, 13);
+      ctx.textAlign = 'right'; ctx.fillText('cumulative', w - 4, 13);
       for (let i = 0; i <= 4; i++) {
-        const y = m.t + ph - (ph * i) / 4; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
-        ctx.textAlign = 'right'; ctx.fillText(Math.round((max * i) / 4), m.l - 6, y + 4);
-        ctx.textAlign = 'left'; ctx.fillText((25 * i) + '%', m.l + pw + 6, y + 4);
+        const y = m.t + ph - (ph * i) / 4;
+        ctx.strokeStyle = i ? C.grid : 'rgba(148,163,184,.35)'; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
+        ctx.fillStyle = C.text; ctx.textAlign = 'right'; ctx.fillText(Math.round(step * i).toLocaleString('en-US'), m.l - 8, y + 4);
+        ctx.textAlign = 'left'; ctx.fillText(25 * i + '%', m.l + pw + 8, y + 4);
       }
-      // 80% line
-      const y80 = m.t + ph - ph * 0.8; ctx.setLineDash([5, 4]); ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(m.l, y80); ctx.lineTo(m.l + pw, y80); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = C.red; ctx.textAlign = 'right'; ctx.fillText('80% cut-off', m.l + pw - 4, y80 - 5);
       const bw = pw / ranked.length;
+      // vital-few focus zone
+      const nv = ranked.filter(s => s.vital).length;
+      if (nv) {
+        ctx.fillStyle = 'rgba(245,158,11,.06)'; ctx.fillRect(m.l, m.t, nv * bw, ph);
+        ctx.strokeStyle = 'rgba(245,158,11,.45)'; ctx.setLineDash([3, 3]); ctx.strokeRect(m.l + .5, m.t + .5, nv * bw - 1, ph - 1); ctx.setLineDash([]);
+        ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'left'; ctx.fillText('FOCUS ZONE · vital few', m.l + 6, m.t + 13);
+      }
+      const y80 = m.t + ph - ph * 0.8; ctx.setLineDash([6, 4]); ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(m.l, y80); ctx.lineTo(m.l + pw, y80); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#f87171'; ctx.textAlign = 'right'; ctx.fillText('80% threshold', m.l + pw - 4, y80 - 6);
       ranked.forEach((s, i) => {
-        const bh = (s.delay / max) * ph, x = m.l + i * bw + bw * 0.18;
+        const bh = (s.delay / max) * ph, x = m.l + i * bw + bw * 0.16, bwid = bw * 0.68;
         const g = ctx.createLinearGradient(0, m.t + ph - bh, 0, m.t + ph);
-        g.addColorStop(0, s.vital ? '#f59e0b' : '#22d3ee'); g.addColorStop(1, s.vital ? 'rgba(245,158,11,.25)' : 'rgba(34,211,238,.2)');
-        ctx.fillStyle = g; ctx.fillRect(x, m.t + ph - bh, bw * 0.64, bh);
-        ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText(Math.round(s.delay), x + bw * 0.32, m.t + ph - bh - 5);
-        ctx.save(); ctx.translate(x + bw * 0.32, m.t + ph + 10); ctx.rotate(-0.35); ctx.fillStyle = C.text; ctx.textAlign = 'right';
-        ctx.fillText(s.cab.id.replace('CAB-', ''), 0, 8); ctx.restore();
+        g.addColorStop(0, s.vital ? '#fbbf24' : '#22d3ee'); g.addColorStop(1, s.vital ? 'rgba(217,119,6,.35)' : 'rgba(8,145,178,.3)');
+        ctx.fillStyle = g; ctx.fillRect(x, m.t + ph - bh, bwid, bh);
+        ctx.fillStyle = s.vital ? '#fde68a' : '#a5f3fc'; ctx.fillRect(x, m.t + ph - bh, bwid, 2);
+        ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.font = '600 11px "IBM Plex Mono", ui-monospace, monospace';
+        ctx.fillText(Math.round(s.delay) + (narrow ? '' : ' min'), x + bwid / 2, m.t + ph - bh - 6); ctx.font = FONT;
+        const lbl = s.cab.id.replace('CAB-', '');
+        ctx.fillStyle = C.text;
+        if (narrow) { ctx.save(); ctx.translate(x + bwid / 2, m.t + ph + 12); ctx.rotate(-0.6); ctx.textAlign = 'right'; ctx.fillText(lbl, 0, 4); ctx.restore(); }
+        else { ctx.fillText(lbl, x + bwid / 2, m.t + ph + 16); ctx.fillStyle = '#5b6b82'; ctx.fillText(s.cab.zone, x + bwid / 2, m.t + ph + 30); }
       });
-      ctx.strokeStyle = C.cyan; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = C.cyan; ctx.lineWidth = 2.2; ctx.beginPath();
       ranked.forEach((s, i) => { const x = m.l + i * bw + bw / 2, y = m.t + ph - ph * s.cum; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
       ctx.stroke(); ctx.lineWidth = 1;
-      ranked.forEach((s, i) => { const x = m.l + i * bw + bw / 2, y = m.t + ph - ph * s.cum; ctx.fillStyle = C.cyan; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); });
-      ctx.fillStyle = C.text; ctx.textAlign = 'left'; ctx.fillText('min/month', 4, 12);
+      ranked.forEach((s, i) => {
+        const x = m.l + i * bw + bw / 2, y = m.t + ph - ph * s.cum;
+        ctx.fillStyle = '#0B0F17'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+        ctx.strokeStyle = C.cyan; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1;
+        const t = Math.round(s.cum * 100) + '%', tw = ctx.measureText(t).width + 8;
+        ctx.fillStyle = 'rgba(11,15,23,.85)'; ctx.fillRect(x + 7, y - 20, tw, 15);
+        ctx.fillStyle = '#67e8f9'; ctx.textAlign = 'left'; ctx.fillText(t, x + 11, y - 9);
+      });
     },
 
     control(canvas, before, after) {
