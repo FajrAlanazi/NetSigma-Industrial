@@ -15,6 +15,26 @@
 
 ---
 
+## Origin Story
+
+It started with a short TikTok video that went viral. A network engineer filmed a server room, rack after rack hidden behind a waterfall of tangled patch cords, and captioned it:
+
+> *"First day on the job as a network engineer… the good news: the network works. The bad news: nobody knows how."*
+
+Millions of people laughed because they recognised it. As an **Industrial Engineering** and **Computer Science** student, I saw something else: an operational risk that can be measured. In a factory, that cabinet is not a meme. It is a production line that stops for **50+ minutes** while someone traces one cable. It is a PLC unplugged by mistake. And it is an entire network that lives in the head of one engineer, who may resign tomorrow. That last one is **tribal knowledge**.
+
+The joke contains two engineering problems, and both have known solutions in different disciplines:
+
+| The joke | The engineering problem | The discipline that solves it |
+|---|---|---|
+| "The network works…" | A process that runs, but cannot be measured or repeated | **Lean Six Sigma**: CTQs, DPMO, Pareto, I-MR control charts, DMAIC |
+| "…nobody knows how" | Undocumented assets and cable paths that depend on one person | **OT network engineering + AI**: Cisco CLI parsing, TDR localization, device fingerprinting, computer vision |
+| The tangled cabinet itself | No standard, no visual management, no error-proofing | **5S + Poka-Yoke**: colour standard, QR labels, a LOTO-gated interlock |
+
+**NetSigma** is the result. It turns "nobody knows how" into a ranked, documented, error-proofed system that a new technician can follow on day one.
+
+---
+
 ## 1. The operational problem
 
 In most plants the OT network grew one machine at a time. The result is the same everywhere:
@@ -76,6 +96,18 @@ After **Load Sample Cisco CLI → Parse & Discover**, the parser reads `show int
 **Top:** selecting `L2-01-C01` (ControlLogix uplink) generates a per-cable SOP: Sort → Set in order → Shine → Standardize → Sustain, with the exact IOS commands, colour standard, bend-radius rule and a printable **QR tag**. Pressing *Request disconnect* while Line 2 is RUNNING triggers the **Poka-Yoke interlock**, which blocks the action and writes it to the audit trail. A critical link can only be released in **LOTO** with a valid permit and a zero-energy check.
 **Bottom:** the **Six Sigma Lab** shows the I-MR control chart of MTTR (X̄ 52.0 → 3.0 min, −94.3%), defects by CTQ, and DPMO / σ for every cabinet As-Is vs To-Be, following ISO 13053 DMAIC.
 **Problem solved:** improvements are executed in a standard, safe way and verified statistically instead of anecdotally.
+
+---
+
+## Technical Architecture, Algorithms & Data Modeling
+
+Detailed engineering documentation lives in [`docs/`](./docs). Every function name, equation, constant and data key in it matches the code in this repository. Diagrams use Mermaid, which GitHub renders natively.
+
+| Document | What it covers |
+|---|---|
+| [**01 · Algorithms & Engineering Logic**](./docs/01-ALGORITHMS-AND-LOGIC.md) | DPMO, Yield → σ with Acklam's inverse-normal approximation; Pareto 80/20 ranking and the vital-few rule; I-MR limits (X̄ ± 2.66·MR̄); the regex + state-machine Cisco parser; TDR → Dijkstra tray-graph localization with Bayesian scoring; naive-Bayes device fingerprinting with O(1) OUI lookup; Sobel edge density, structure-tensor coherence, Shannon orientation entropy, Tangle Index and tangle-zone boxes; the pure-function Poka-Yoke interlock and QR payload format. Each one is explained as *what, how and why*. |
+| [**02 · Database & Data Architecture**](./docs/02-DATABASE-AND-DATA-ARCHITECTURE.md) | Why an in-memory relational-style JSON store instead of a SQL/NoSQL server (air-gapped OT, zero latency, zero build); a Mermaid ERD of Cabinets, Switches, Ports, Cables, Field Devices, Audit Defects, Machines and the tray graph; the logical → physical mapping; real JSON records with types and constraints; hash indices and join paths; cross-tab state synchronisation; a planned persistence and snapshot design. |
+| [**03 · System Architecture & Trade-offs**](./docs/03-SYSTEM-ARCHITECTURE-AND-TRADEOFFS.md) | Module and runtime diagram; end-to-end data flow from CLI, CSV or photo to Six Sigma KPIs, with a worked trace; the Poka-Yoke sequence diagram; trade-off tables for Vanilla JS vs frameworks, client-side heuristics vs cloud AI, and SVG/Canvas vs static images; testing and known limits. |
 
 ---
 
