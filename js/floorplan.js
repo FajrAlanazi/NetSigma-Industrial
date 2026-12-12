@@ -183,7 +183,7 @@
         const L = it.loc;
         if (L.fault) return `<div class="ai-card" style="margin-bottom:8px"><h4>${it.port.port}<span class="tag t-bad">${L.status}</span></h4>
           <p class="muted" style="font-size:12px;margin:4px 0">Pairs report <b>${L.status}</b> at ${L.measured} ± ${L.tol} m → physical break located on the line tray.</p></div>`;
-        return `<div class="ai-card" style="margin-bottom:8px"><h4>${it.port.port}<span class="tag t-warn">${NS.CLASS_LABEL[it.fp.best.cls]}</span></h4>
+        return `<div class="ai-card clickable-el" data-goto="floor" data-loc="${it.port.port}" title="Show only this device" style="margin-bottom:8px"><h4>${it.port.port}<span class="tag t-warn">${NS.CLASS_LABEL[it.fp.best.cls]}</span></h4>
         <div class="name">${it.name}</div>
         <div style="font-size:12px" class="muted">TDR ${L.measured} m → <b style="color:#e2e8f0">${L.best.m.name}</b> (route ${L.best.meters} m, Δ ${L.best.resid} m)</div>
         <div class="conf"><i style="width:${(L.confidence * 100).toFixed(0)}%"></i></div><div class="mono" style="font-size:11px">${(L.confidence * 100).toFixed(1)}% confidence</div></div>`;

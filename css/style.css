@@ -315,3 +315,7 @@ svg text { font-family: var(--sans); }
 .mono, code, pre, textarea, .clock, .pill, .tag, .kpi .v, .tbl .num, .kv dd, .chip b, .metric .v, .gv, .ba-k, .sim-badge, .audit, .name {
   font-family: var(--mono); font-variant-numeric: tabular-nums; }
 body { font-variant-numeric: tabular-nums; }
+
+.ctip { position: absolute; z-index: 5; width: 262px; background: rgba(11,15,23,.96); border: 1px solid #f59e0b88; border-radius: 8px; padding: 8px 10px; font: 11.5px/1.5 var(--mono); color: #cbd5e1; pointer-events: none; box-shadow: 0 8px 24px #000a; }
+.ctip b { color: #f8fafc; }
+#paretoChart { cursor: crosshair; }

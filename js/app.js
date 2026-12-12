@@ -228,6 +228,22 @@
     $('dmaic').innerHTML = D.map(d => `<div class="dm"><div class="l">${d[0]}</div><h4>${d[1]}</h4><p>${d[2]}</p></div>`).join('');
   }
 
+  /* Pareto hover tooltip */
+  function paretoTip() {
+    const cv = $('paretoChart'), tip = document.createElement('div'); tip.className = 'ctip'; tip.hidden = true;
+    cv.parentElement.style.position = 'relative'; cv.parentElement.appendChild(tip);
+    cv.addEventListener('mousemove', e => {
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const b = (cv._bars || []).find(b => x >= b.x - 6 && x <= b.x + b.w + 6 && y >= Math.min(b.y, r.height - 60) - 20);
+      if (!b) { tip.hidden = true; return; }
+      const s = b.s;
+      tip.innerHTML = `<b>${s.cab.id}</b> · ${s.cab.name}<br>Delay <b>${s.delay.toLocaleString('en-US')} min/month</b> = ${s.cab.events} faults × ${s.cab.mttr} min MTTR<br>Share ${(s.share * 100).toFixed(1)}% · cumulative <b>${(s.cum * 100).toFixed(0)}%</b><br>σ ${s.sigma.toFixed(2)} · DPMO ${Math.round(s.dpmo).toLocaleString('en-US')} · ${s.vital ? '<span class="t-warn">VITAL FEW</span>' : 'trivial many'}`;
+      tip.hidden = false;
+      tip.style.left = Math.min(r.width - 270, b.x + b.w + 8) + 'px'; tip.style.top = Math.max(4, b.y - 10) + 'px';
+    });
+    cv.addEventListener('mouseleave', () => (tip.hidden = true));
+  }
+
   /* ---------------- init ---------------- */
   function init() {
     NS.State.cables = NS.buildCables();
@@ -235,7 +251,7 @@
     NS.AI.buildGraph();
     computeAll();
     NS.renderPlantStatus(); clock(); setInterval(clock, 1000);
-    renderOverview();
+    renderOverview(); paretoTip();
     NS.Floor.render();
     NS.Sim.init();
     NS.Vision.init();

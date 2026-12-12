@@ -104,8 +104,10 @@
       }
       const y80 = m.t + ph - ph * 0.8; ctx.setLineDash([6, 4]); ctx.strokeStyle = C.red; ctx.beginPath(); ctx.moveTo(m.l, y80); ctx.lineTo(m.l + pw, y80); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#f87171'; ctx.textAlign = 'right'; ctx.fillText('80% threshold', m.l + pw - 4, y80 - 6);
+      canvas._bars = [];
       ranked.forEach((s, i) => {
         const bh = (s.delay / max) * ph, x = m.l + i * bw + bw * 0.16, bwid = bw * 0.68;
+        canvas._bars.push({ x, w: bwid, y: m.t + ph - bh, h: bh, s, i });
         const g = ctx.createLinearGradient(0, m.t + ph - bh, 0, m.t + ph);
         g.addColorStop(0, s.vital ? '#fbbf24' : '#22d3ee'); g.addColorStop(1, s.vital ? 'rgba(217,119,6,.35)' : 'rgba(8,145,178,.3)');
         ctx.fillStyle = g; ctx.fillRect(x, m.t + ph - bh, bwid, bh);
