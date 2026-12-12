@@ -30,6 +30,55 @@ In most plants the OT network grew one machine at a time. The result is the same
 
 ---
 
+## System Walkthrough & Live UI Showcase
+
+> Captured automatically with Playwright (Chromium, 1440×900, `en-US`) after triggering each module's interactive demo. Every screen runs from the static files in this repository, with no backend.
+
+### 1 · Command Center: *where to organize first*
+
+![Command Center](./assets/screenshots/01-command-center.png)
+
+The landing screen turns a messy plant into a ranked work list. KPI tiles show the plant **Sigma Level (2.11σ → 4.60σ target)**, **DPMO (270,588)**, documentation coverage, **MTTR (52 → 3 min)** and the number of Poka-Yoke-protected links. The **Pareto 80/20** chart sorts cabinets by monthly fault-tracing delay (events × MTTR) and shades the *vital few*: `CAB-L2-01`, `CAB-L1-01` and `CAB-L3-01` cause ≈85% of the delay. The **Priority 1** card sets the before/after vision scan, the active interlock and the 5S action plan for the worst cabinet side by side.
+**Problem solved:** a new technician without tribal knowledge knows on day one which panel to fix first, and why.
+
+### 2 · Digital Twin: *physical route of every cable*
+
+![Digital Twin](./assets/screenshots/02-digital-twin.png)
+
+An interactive SVG floor plan (scale 1:100) of the MDF, utilities, QC lab and three production lines, with the cable-tray network modelled as a weighted graph. Selecting a cable (here `L2-01-C03`: `IE3300-L2-PKG-01 Gi1/5` → PowerFlex 525 at the *Case Erector*) runs **Dijkstra** from the cabinet to the machine drop, draws the route in its standard colour and reports the length (31.5 m). The **AI Smart Scan** button uses the same graph to place undocumented devices from Cisco TDR lengths.
+**Problem solved:** nobody has to open trays or follow a cable by hand to find where it ends.
+
+### 3 · Cabinet Simulation: *As-Is spaghetti vs To-Be 5S*
+
+![Cabinet Simulation](./assets/screenshots/03-cabinet-simulation.png)
+
+A to-scale render of the Line 2 panel: Cisco IE-3300 switch with live port LEDs, DIN-rail patch panel, ControlLogix 1756 rack, wiring ducts and gland plate. **As-Is** shows unlabeled, wrong-colour cables with sharp-bend markers (σ 1.32). **To-Be** re-routes every cable through ducts A/B with the site colour standard and ID tags on both ends (σ 4.32). The two states morph into each other with equal-arc-length resampling. Clicking a port highlights its full path and opens the cable's technical card and CTQ checklist.
+**Problem solved:** management and technicians see the target state before any work starts, which makes the 5S investment easy to justify.
+
+### 4 · AI Discovery & Cisco CLI: *identify unknown hardware*
+
+![AI Discovery and CLI](./assets/screenshots/04-ai-discovery-cli.png)
+
+After **Load Sample Cisco CLI → Parse & Discover**, the parser reads `show interfaces status`, `show cdp neighbors detail`, `show mac address-table`, `show ip arp`, a passive SPAN summary and `show cable-diagnostics tdr`, then cross-checks every port against the asset register. The three undocumented ports are fingerprinted by **naive-Bayes fusion** of IEEE OUI, industrial ports (`tcp/102` S7comm, `udp/34964` PROFINET, `tcp/44818` + `udp/2222` EtherNet/IP) and link speed, then localized by TDR length: Rockwell Remote I/O at the *Case Packer* (99%), SICK code reader at the *Barcode Verifier* (86%), Siemens OEM PLC at the *Case Erector* (94%). `Gi1/10` is flagged as an **Open** cable at ≈17 m.
+**Problem solved:** "mystery" devices get an owner, a standard name and a physical location without any active scanning of live PLCs.
+
+### 5 · AI Vision Scanner: *measure cabling chaos from a photo*
+
+![Vision Scanner](./assets/screenshots/05-vision-scanner.png)
+
+**Load Demo Scan (As-Is)** renders a high-density server room: three 19-inch racks and more than 1,000 sagging gray/yellow/orange cables with LED glow. The in-browser pipeline (Sobel edge density → structure-tensor coherence → orientation entropy and off-axis share per cell → connected-component **tangle zones**) scores it **Tangle Index 88/100** with 8 boxed zones, runs a colour census inside the zones, and converts the result into an estimated **DPMO 514,274 / 1.46σ**. The same pipeline runs on any uploaded photo, and the image never leaves the device.
+**Problem solved:** panels can be screened and ranked from phone photos before a full manual CTQ audit.
+
+### 6 · 5S Playbook + Poka-Yoke + Six Sigma Lab: *fix it safely and prove it*
+
+![5S Playbook and Six Sigma Lab](./assets/screenshots/06-5s-playbook-and-six-sigma.png)
+
+**Top:** selecting `L2-01-C01` (ControlLogix uplink) generates a per-cable SOP: Sort → Set in order → Shine → Standardize → Sustain, with the exact IOS commands, colour standard, bend-radius rule and a printable **QR tag**. Pressing *Request disconnect* while Line 2 is RUNNING triggers the **Poka-Yoke interlock**, which blocks the action and writes it to the audit trail. A critical link can only be released in **LOTO** with a valid permit and a zero-energy check.
+**Bottom:** the **Six Sigma Lab** shows the I-MR control chart of MTTR (X̄ 52.0 → 3.0 min, −94.3%), defects by CTQ, and DPMO / σ for every cabinet As-Is vs To-Be, following ISO 13053 DMAIC.
+**Problem solved:** improvements are executed in a standard, safe way and verified statistically instead of anecdotally.
+
+---
+
 ## 2. Knowledge-handover scenario
 
 > *Sara joins the maintenance team on Sunday. The engineer who wired Line 2 left last month. Nobody knows what is plugged into Gi1/7–Gi1/9 of the packaging switch.*
@@ -268,25 +317,11 @@ MAC addresses use the vendors' real IEEE OUI prefixes. The host portions, serial
 
 ---
 
-## 9. Screenshots
-
-| Command Center | Digital Twin + AI scan |
-|---|---|
-| ![](assets/screenshots/command-center.png) | ![](assets/screenshots/digital-twin-ai-scan.png) |
-| **Cabinet As-Is** | **Cabinet To-Be (5S)** |
-| ![](assets/screenshots/sim-as-is.png) | ![](assets/screenshots/sim-to-be.png) |
-| **AI Discovery & Cisco CLI** | **Vision Scanner** |
-| ![](assets/screenshots/ai-discovery-cli.png) | ![](assets/screenshots/vision-scanner.png) |
-| **5S Playbook + QR + Poka-Yoke** | **Six Sigma Lab** |
-| ![](assets/screenshots/5s-playbook.png) | ![](assets/screenshots/six-sigma-lab.png) |
-
----
-
-## 10. Testing
+## 9. Testing
 
 The app was exercised end-to-end in headless Chromium at **1440×900 (desktop)** and **390×844 (mobile)**: all tabs, sample CLI/CSV parsing, AI smart scan, simulation morph across all 6 cabinets, vision demo (As-Is Tangle 88 with 8 zones vs To-Be 0), an Arabic-locale (`ar-SA`) browser check that confirms every number renders as Western digits 0–9, QR generation, the full Poka-Yoke path (RUNNING → blocked, invalid permit → blocked, LOTO + permit + zero-energy → allowed), Six Sigma charts and cross-tab navigation. Result: **0 console errors, 0 px horizontal overflow**.
 
-## 11. Roadmap
+## 10. Roadmap
 
 * LLDP-MED / PROFINET DCP passive parsing for non-Cisco switches
 * Import of real floor plans (DXF/SVG) and automatic tray-graph extraction

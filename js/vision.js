@@ -209,7 +209,8 @@
       const Hn = s ? H / Math.log(BINS) : 0, oa = s ? 1 - (h[0] + h[BINS / 2]) / s : 0;
       const texture = Math.min(1, dens / 0.16);
       const disorder = 0.55 * Math.max(0, Math.min(1, (Hn - 0.5) / 0.4)) + 0.45 * Math.max(0, Math.min(1, (oa - 0.25) / 0.45));
-      cells.push({ cx, cy, dens, Hn, oa, score: disorder * texture, structured: dens > 0.12 && oa < 0.32 && Hn < 0.72 });
+      const hz = s ? h[BINS / 2] / s : 0;   // share of horizontal edges (rack units, device fronts)
+      cells.push({ cx, cy, dens, Hn, oa, hz, score: disorder * texture, structured: dens > 0.12 && oa < 0.32 && Hn < 0.72 && hz > 0.25 });
     }
     function blobs(pred, minCells) {
       const seen = new Uint8Array(cells.length), out = [];
@@ -232,7 +233,7 @@
     const zThr = Math.max(TZ, act.length ? act[Math.floor(act.length * 0.8)] : TZ); // worst 20% of textured cells
     const tangleZones = blobs(c => c.score > zThr, 3).slice(0, 8);
     cells.forEach(c => { let s2 = 0, m2 = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = c.cx + dx, ny = c.cy + dy; if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue; s2 += cells[ny * cols + nx].score; m2++; } c.nb = s2 / m2; });
-    const equip = blobs(c => c.structured && c.score < 0.2 && c.nb < 0.25, 4).slice(0, 8);
+    const equip = blobs(c => c.structured && c.score < 0.2 && c.nb < 0.18, 4).slice(0, 8);
     equip.forEach(b => { const ar = b.w / b.h; b.kind = ar > 4 ? 'Rack row / patch field' : ar > 1.6 ? 'Switch / equipment block' : 'Equipment / I/O block'; });
 
     const counts = new Array(PALETTE.length).fill(0); let tot = 0;
