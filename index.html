@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetSigma Industrial — OT Cabling Intelligence &amp; Lean Six Sigma</title>
+  <meta name="description" content="NetSigma Industrial: AI hardware discovery, Cisco TDR spatial localization, 5S cabling playbook and Six Sigma analytics for factory OT networks.">
+  <meta name="theme-color" content="#0B0F17">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="" width="38" height="38">
+      <div>
+        <h1>NetSigma <span>Industrial</span></h1>
+        <p>OT Cabling Intelligence · Lean Six Sigma · AI Discovery</p>
+      </div>
+    </div>
+    <div class="plant-status" id="plantStatus" aria-label="Line states"></div>
+    <div class="clock mono" id="clock">--:--:--</div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" class="tab active" data-tab="overview" aria-selected="true"><i>◉</i> Command Center</button>
+    <button role="tab" class="tab" data-tab="floor"><i>▦</i> Digital Twin</button>
+    <button role="tab" class="tab" data-tab="sim"><i>⌁</i> Cabinet Simulation</button>
+    <button role="tab" class="tab" data-tab="cli"><i>⌘</i> AI Discovery &amp; CLI</button>
+    <button role="tab" class="tab" data-tab="vision"><i>◎</i> Vision Scanner</button>
+    <button role="tab" class="tab" data-tab="playbook"><i>☰</i> 5S Playbook</button>
+    <button role="tab" class="tab" data-tab="sigma"><i>σ</i> Six Sigma Lab</button>
+  </nav>
+
+  <main>
+    <!-- ============================ OVERVIEW ============================ -->
+    <section class="panel active" id="tab-overview" role="tabpanel">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="row two">
+        <article class="card">
+          <header class="card-h"><h2>Where to Organize First <small>Pareto 80/20 · maintenance delay (min/month)</small></h2></header>
+          <div class="chart-wrap"><canvas id="paretoChart" height="290"></canvas></div>
+          <p class="hint">Amber bars are the <b>vital few</b> cabinets that generate ≈80% of fault-tracing delay. Start the 5S program there.</p>
+        </article>
+        <article class="card">
+          <header class="card-h"><h2>Priority Ranking <small>Pareto share × sigma gap × criticality</small></h2></header>
+          <div class="table-scroll"><table class="tbl" id="priorityTable"></table></div>
+        </article>
+      </div>
+
+      <article class="card handover">
+        <header class="card-h"><h2>Knowledge Handover Mode <small>for a new technician with zero tribal knowledge</small></h2></header>
+        <ol class="steps" id="handoverSteps"></ol>
+      </article>
+    </section>
+
+    <!-- ============================ FLOOR PLAN ========================== -->
+    <section class="panel" id="tab-floor" role="tabpanel">
+      <div class="toolbar">
+        <button class="btn primary" id="btnSmartScan">⚡ Run AI Smart Scan (Line 2)</button>
+        <label class="sel">Trace cable
+          <select id="floorCableSel"></select>
+        </label>
+        <button class="btn ghost" id="btnFloorClear">Clear</button>
+        <span class="legend-inline"><i class="dot c-cyan"></i>Route <i class="dot c-amber"></i>AI located <i class="dot c-red"></i>Fault</span>
+      </div>
+      <div class="row floor">
+        <article class="card svg-card"><svg id="floorSvg" viewBox="0 0 1200 720" role="img" aria-label="Interactive factory floor plan"></svg></article>
+        <aside class="card side" id="floorInfo"><p class="muted">Click a cabinet, machine or cable — or run the AI Smart Scan to locate undocumented hardware from Cisco TDR lengths.</p></aside>
+      </div>
+    </section>
+
+    <!-- ============================ SIMULATION ========================== -->
+    <section class="panel" id="tab-sim" role="tabpanel">
+      <div class="toolbar">
+        <label class="sel">Cabinet
+          <select id="simCabSel"></select>
+        </label>
+        <div class="seg" id="simMode" role="group" aria-label="Cabling mode">
+          <button class="active" data-mode="asis">As-Is · Factory Mess</button>
+          <button data-mode="tobe">To-Be · 5S Standardized</button>
+        </div>
+        <span class="sim-badge" id="simBadge"></span>
+      </div>
+      <div class="row floor">
+        <article class="card svg-card"><svg id="simSvg" viewBox="0 0 900 640" role="img" aria-label="Cabinet cabling simulation"></svg></article>
+        <aside class="card side" id="simInfo"><p class="muted">Click any switch port, patch port or cable to trace its full path and see its technical card.</p></aside>
+      </div>
+    </section>
+
+    <!-- ============================ CLI / AI ============================ -->
+    <section class="panel" id="tab-cli" role="tabpanel">
+      <div class="row two">
+        <article class="card">
+          <header class="card-h"><h2>Cisco CLI / CSV Input <small>show interfaces status · show cdp neighbors detail · show mac address-table · show ip arp · show cable-diagnostics tdr</small></h2></header>
+          <div class="toolbar tight">
+            <button class="btn" id="btnSampleCli">Load Sample Cisco CLI</button>
+            <button class="btn" id="btnSampleCsv">Load Sample CSV</button>
+            <label class="btn file">Upload CSV / TXT<input type="file" id="cliFile" accept=".csv,.txt,.log"></label>
+            <button class="btn primary" id="btnParse">Parse &amp; Discover ▶</button>
+          </div>
+          <textarea id="cliInput" class="mono" spellcheck="false" placeholder="Paste Cisco IOS / IOS XE output here…"></textarea>
+          <p class="hint">CSV columns: <code>switch,port,description,status,vlan,mac,ip,protocol_hint,tdr_m</code></p>
+        </article>
+        <article class="card">
+          <header class="card-h"><h2>Parse Summary</h2></header>
+          <div id="parseSummary" class="summary"><p class="muted">No data parsed yet.</p></div>
+          <div class="table-scroll"><table class="tbl" id="portTable"></table></div>
+        </article>
+      </div>
+      <article class="card">
+        <header class="card-h"><h2>AI Hardware Discovery <small>device fingerprinting · TDR spatial localization</small></h2></header>
+        <div id="aiCards" class="ai-grid"><p class="muted">Undocumented and faulty ports will be analyzed here.</p></div>
+      </article>
+    </section>
+
+    <!-- ============================ VISION ============================== -->
+    <section class="panel" id="tab-vision" role="tabpanel">
+      <div class="toolbar">
+        <button class="btn primary" id="btnDemoScan">Load Demo Scan (As-Is)</button>
+        <button class="btn" id="btnDemoScanTobe">Load Demo Scan (5S Standard)</button>
+        <label class="btn file">Upload Cabinet Photo<input type="file" id="visionFile" accept="image/*"></label>
+        <div class="seg" id="visionLayer">
+          <button class="active" data-layer="overlay">Overlay</button>
+          <button data-layer="mask">Cable Mask</button>
+          <button data-layer="heat">Tangle Heatmap</button>
+          <button data-layer="raw">Original</button>
+        </div>
+      </div>
+      <div class="row vision">
+        <article class="card svg-card"><canvas id="visionCanvas" width="960" height="640"></canvas><div class="scanline" id="scanline"></div></article>
+        <aside class="card side" id="visionResults"><p class="muted">Upload a photo of a network cabinet or load the demo. Analysis runs 100% in your browser — no image leaves the device.</p></aside>
+      </div>
+    </section>
+
+    <!-- ============================ PLAYBOOK ============================ -->
+    <section class="panel" id="tab-playbook" role="tabpanel">
+      <div class="toolbar">
+        <label class="sel">Cabinet <select id="pbCabSel"></select></label>
+        <div class="line-state" id="lineState"></div>
+      </div>
+      <div class="row two">
+        <article class="card">
+          <header class="card-h"><h2>Cable Register <small>click a cable to generate its SOP</small></h2></header>
+          <div class="table-scroll"><table class="tbl clickable" id="pbTable"></table></div>
+        </article>
+        <article class="card" id="sopCard"><p class="muted">Select a cable to generate its 5S Standard Operating Procedure, QR tag and Poka-Yoke interlock.</p></article>
+      </div>
+      <article class="card">
+        <header class="card-h"><h2>Poka-Yoke Audit Trail</h2></header>
+        <ul class="audit mono" id="auditLog"><li class="muted">No disconnect requests yet.</li></ul>
+      </article>
+    </section>
+
+    <!-- ============================ SIX SIGMA =========================== -->
+    <section class="panel" id="tab-sigma" role="tabpanel">
+      <div class="row two">
+        <article class="card">
+          <header class="card-h"><h2>I-MR Control Chart <small>MTTR fault tracing (min) — before vs after</small></h2></header>
+          <div class="chart-wrap"><canvas id="controlChart" height="300"></canvas></div>
+          <div id="controlStats" class="summary"></div>
+        </article>
+        <article class="card">
+          <header class="card-h"><h2>Defects by CTQ <small>As-Is audit, 5 opportunities per cable</small></h2></header>
+          <div class="chart-wrap"><canvas id="ctqChart" height="230"></canvas></div>
+          <div class="formula mono">
+            <div>DPMO = D / (N × O) × 10<sup>6</sup></div>
+            <div>σ<sub>level</sub> = Φ<sup>-1</sup>(1 − DPMO/10<sup>6</sup>) + 1.5</div>
+            <div>UCL/LCL = X̄ ± 2.66 · MR̄</div>
+          </div>
+        </article>
+      </div>
+      <article class="card">
+        <header class="card-h"><h2>DPMO &amp; Sigma Level per Cabinet</h2></header>
+        <div class="table-scroll"><table class="tbl" id="sigmaTable"></table></div>
+        <p class="hint">As-Is: one full audit of every cable. To-Be: 12 monthly 5S sustain audits (N = cables × 12). σ capped at 6.0 when zero defects are observed.</p>
+      </article>
+      <article class="card">
+        <header class="card-h"><h2>DMAIC Roadmap</h2></header>
+        <div class="dmaic" id="dmaic"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Poka-Yoke modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle"></h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+  <div id="printArea"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <footer class="foot">NetSigma Industrial · Zero-build static app · Data shown is a realistic reference plant (not a live network).</footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/sigma.js" defer></script>
+  <script src="js/cisco.js" defer></script>
+  <script src="js/ai.js" defer></script>
+  <script src="js/floorplan.js" defer></script>
+  <script src="js/simulation.js" defer></script>
+  <script src="js/vision.js" defer></script>
+  <script src="js/playbook.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

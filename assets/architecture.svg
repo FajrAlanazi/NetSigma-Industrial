@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#22d3ee" stroke-opacity=".06"/></pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#22d3ee"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f59e0b"/></marker>
+    <linearGradient id="hd" x1="0" x2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#155e75"/></linearGradient>
+    <style>
+      .t{fill:#e2e8f0;font-size:15px;font-weight:600}
+      .s{fill:#94a3b8;font-size:12px}
+      .m{fill:#a5f3fc;font-size:11.5px;font-family:JetBrains Mono,Consolas,monospace}
+      .box{fill:#111827;stroke:#2a3850;stroke-width:1.5}
+      .lane{fill:#0d1422;stroke:#1f2a3a}
+      .lt{fill:#5b6b82;font-size:12px;font-weight:700;letter-spacing:2px}
+      .f{stroke:#22d3ee;stroke-width:2;fill:none;marker-end:url(#a)}
+      .fa{stroke:#f59e0b;stroke-width:2;fill:none;marker-end:url(#aa);stroke-dasharray:6 5}
+    </style>
+  </defs>
+  <rect width="1400" height="820" fill="#0B0F17"/><rect width="1400" height="820" fill="url(#g)"/>
+  <text x="40" y="52" fill="#e2e8f0" font-size="26" font-weight="700">NetSigma Industrial — System Architecture &amp; Data Flow</text>
+  <text x="40" y="78" class="s">Zero-build static web app · all processing runs in the browser · deployable on GitHub Pages</text>
+
+  <!-- lanes -->
+  <rect x="30" y="100" width="260" height="660" rx="12" class="lane"/><text x="50" y="128" class="lt">1 · INPUTS</text>
+  <rect x="310" y="100" width="250" height="660" rx="12" class="lane"/><text x="330" y="128" class="lt">2 · PARSE</text>
+  <rect x="580" y="100" width="300" height="660" rx="12" class="lane"/><text x="600" y="128" class="lt">3 · AI ENGINE</text>
+  <rect x="900" y="100" width="220" height="660" rx="12" class="lane"/><text x="920" y="128" class="lt">4 · SIX SIGMA</text>
+  <rect x="1140" y="100" width="230" height="660" rx="12" class="lane"/><text x="1160" y="128" class="lt">5 · OUTPUTS</text>
+
+  <!-- inputs -->
+  <g><rect x="50" y="150" width="220" height="150" rx="10" class="box"/><rect x="50" y="150" width="220" height="30" rx="10" fill="url(#hd)"/>
+    <text x="64" y="170" class="t" font-size="13">Cisco IOS / IOS XE CLI</text>
+    <text x="64" y="202" class="m">show interfaces status</text><text x="64" y="222" class="m">show cdp neighbors detail</text>
+    <text x="64" y="242" class="m">show mac address-table</text><text x="64" y="262" class="m">show ip arp</text>
+    <text x="64" y="282" class="m">test cable-diagnostics tdr</text></g>
+  <g><rect x="50" y="320" width="220" height="80" rx="10" class="box"/><text x="64" y="348" class="t" font-size="13">CSV import</text><text x="64" y="372" class="m">switch,port,mac,ip,</text><text x="64" y="388" class="m">protocol_hint,tdr_m</text></g>
+  <g><rect x="50" y="420" width="220" height="80" rx="10" class="box"/><text x="64" y="448" class="t" font-size="13">Passive SPAN summary</text><text x="64" y="472" class="m">tcp/102 · udp/34964</text><text x="64" y="488" class="m">tcp/44818 · udp/2222 · 502</text></g>
+  <g><rect x="50" y="520" width="220" height="80" rx="10" class="box"/><text x="64" y="548" class="t" font-size="13">Cabinet photo</text><text x="64" y="572" class="s">phone camera / upload</text><text x="64" y="588" class="s">(never leaves the device)</text></g>
+  <g><rect x="50" y="620" width="220" height="110" rx="10" class="box"/><text x="64" y="648" class="t" font-size="13">Plant model</text><text x="64" y="672" class="s">asset register · cabinets</text><text x="64" y="690" class="s">tray graph · machines</text><text x="64" y="708" class="s">IEEE OUI registry</text></g>
+
+  <!-- parse -->
+  <g><rect x="330" y="190" width="210" height="190" rx="10" class="box"/><text x="346" y="218" class="t" font-size="14">Cisco CLI Parser</text>
+    <text x="346" y="244" class="s">• prompt-aware section detection</text><text x="346" y="264" class="s">• column-aligned status table</text>
+    <text x="346" y="284" class="s">• CDP block / MAC / ARP join</text><text x="346" y="304" class="s">• TDR pair length + status</text>
+    <text x="346" y="324" class="s">• cross-check vs register →</text><text x="346" y="344" class="m">DOCUMENTED · UNDOCUMENTED</text><text x="346" y="362" class="m">FAULT · UPLINK · MISMATCH</text></g>
+  <g><rect x="330" y="520" width="210" height="80" rx="10" class="box"/><text x="346" y="548" class="t" font-size="14">Image pre-processing</text><text x="346" y="572" class="s">downscale · RGB→HSV · mask</text></g>
+
+  <!-- AI -->
+  <g><rect x="600" y="150" width="260" height="150" rx="10" class="box" stroke="#a855f7"/><text x="616" y="178" class="t" font-size="14">Device Fingerprinting</text>
+    <text x="616" y="202" class="s">Naive-Bayes fusion:</text><text x="616" y="222" class="m">P(class|OUI vendor)</text><text x="616" y="240" class="m">× L(listening ports)</text><text x="616" y="258" class="m">× L(link speed, CDP)</text>
+    <text x="616" y="282" class="s">→ PLC / HMI / RIO / Sensor + name</text></g>
+  <g><rect x="600" y="320" width="260" height="170" rx="10" class="box" stroke="#f59e0b"/><text x="616" y="348" class="t" font-size="14">TDR Spatial Localization</text>
+    <text x="616" y="372" class="s">Dijkstra on cable-tray graph</text><text x="616" y="392" class="m">d(cab→machine)·0.1 m + slack</text>
+    <text x="616" y="412" class="s">Gaussian likelihood vs TDR ± 5 m</text><text x="616" y="432" class="s">× line prior × device-type prior</text>
+    <text x="616" y="456" class="m">posterior → location + confidence</text><text x="616" y="476" class="s">Open/Short → break point on tray</text></g>
+  <g><rect x="600" y="510" width="260" height="140" rx="10" class="box" stroke="#22d3ee"/><text x="616" y="538" class="t" font-size="14">Vision Cabinet Scanner</text>
+    <text x="616" y="562" class="s">HSV cable segmentation (6 colors)</text><text x="616" y="582" class="s">Projection profiles → device boxes</text>
+    <text x="616" y="602" class="s">Sobel orientation entropy per cell</text><text x="616" y="626" class="m">Tangle Index 0–100 → p(defect)</text></g>
+
+  <!-- sigma -->
+  <g><rect x="920" y="190" width="180" height="360" rx="10" class="box" stroke="#22c55e"/><text x="936" y="218" class="t" font-size="14">Six Sigma Engine</text>
+    <text x="936" y="250" class="m">DPMO =</text><text x="936" y="268" class="m"> D/(N·O)·10⁶</text>
+    <text x="936" y="300" class="m">σ = Φ⁻¹(1−DPMO</text><text x="936" y="318" class="m">    /10⁶)+1.5</text>
+    <text x="936" y="350" class="s">Pareto 80/20 on</text><text x="936" y="368" class="s">maintenance delay</text>
+    <text x="936" y="400" class="s">I-MR control chart</text><text x="936" y="418" class="m">UCL = X̄ + 2.66·MR̄</text>
+    <text x="936" y="450" class="s">Priority = share ×</text><text x="936" y="468" class="s">(6−σ) × criticality</text>
+    <text x="936" y="500" class="s">5 CTQs per cable</text><text x="936" y="518" class="s">DMAIC roadmap</text></g>
+
+  <!-- outputs -->
+  <g font-size="13">
+    <rect x="1160" y="150" width="190" height="70" rx="10" class="box"/><text x="1176" y="178" class="t" font-size="13">Command Center</text><text x="1176" y="200" class="s">KPIs · where to start</text>
+    <rect x="1160" y="235" width="190" height="70" rx="10" class="box"/><text x="1176" y="263" class="t" font-size="13">Digital Twin (SVG)</text><text x="1176" y="285" class="s">routes · AI markers</text>
+    <rect x="1160" y="320" width="190" height="70" rx="10" class="box"/><text x="1176" y="348" class="t" font-size="13">Cabinet Simulation</text><text x="1176" y="370" class="s">As-Is ⇄ To-Be morph</text>
+    <rect x="1160" y="405" width="190" height="70" rx="10" class="box"/><text x="1176" y="433" class="t" font-size="13">5S Playbook (SOP)</text><text x="1176" y="455" class="s">color std · QR tag</text>
+    <rect x="1160" y="490" width="190" height="70" rx="10" class="box" stroke="#ef4444"/><text x="1176" y="518" class="t" font-size="13">Poka-Yoke Interlock</text><text x="1176" y="540" class="s">RUNNING → block · LOTO</text>
+    <rect x="1160" y="575" width="190" height="70" rx="10" class="box"/><text x="1176" y="603" class="t" font-size="13">Six Sigma Lab</text><text x="1176" y="625" class="s">DPMO table · I-MR</text>
+    <rect x="1160" y="660" width="190" height="70" rx="10" class="box"/><text x="1176" y="688" class="t" font-size="13">Audit Trail</text><text x="1176" y="710" class="s">every block / allow logged</text>
+  </g>
+
+  <!-- flows -->
+  <path class="f" d="M270 225H330"/><path class="f" d="M270 360H300V330H330"/><path class="f" d="M270 460H300V350H330"/>
+  <path class="f" d="M270 560H330"/>
+  <path class="f" d="M540 260H570V225H600"/><path class="f" d="M540 300H570V405H600"/><path class="f" d="M540 560H570V580H600"/>
+  <path class="fa" d="M270 675H585V470H600"/>
+  <path class="f" d="M860 225H890V280H920"/><path class="f" d="M860 405H920"/><path class="f" d="M860 580H890V520H920"/>
+  <path class="f" d="M1100 300H1130V185H1160"/><path class="f" d="M1100 340H1130V270H1160"/><path class="f" d="M1100 380H1130V355H1160"/>
+  <path class="f" d="M1100 420H1130V440H1160"/><path class="f" d="M1100 460H1130V525H1160"/><path class="f" d="M1100 500H1130V610H1160"/>
+  <path class="fa" d="M1255 560V575"/><path class="fa" d="M1255 645V660"/>
+
+  <rect x="30" y="775" width="1340" height="30" rx="8" fill="#0d1422" stroke="#1f2a3a"/>
+  <text x="50" y="795" class="s">Standards alignment: ANSI/TIA-606 (identifiers &amp; labels) · ISA/IEC 62443 (zones &amp; conduits, VLAN segmentation) · ISO 13053-1/-2 (DMAIC, DPMO, Sigma score) · ISO 14119 / OSHA 1910.147 (interlock &amp; LOTO)</text>
+</svg>
