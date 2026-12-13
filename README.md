@@ -363,3 +363,8 @@ The app was exercised end-to-end in headless Chromium at **1440×900 (desktop)**
 ---
 
 <sub>Built as an Industrial Engineering × OT Networking portfolio project. See the development journal in <a href="DEV_JOURNAL.md">DEV_JOURNAL.md</a>.</sub>
+
+---
+
+## License & Copyright
+Copyright © 2026 Fajr Atif Al-Anazi. All Rights Reserved.
